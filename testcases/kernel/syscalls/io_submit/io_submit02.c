@@ -45,7 +45,7 @@ static inline void io_prep_option(struct iocb *cb, int fd, void *buf,
 	memset(cb, 0, sizeof(*cb));
 	cb->aio_fildes = fd;
 	cb->aio_lio_opcode = opcode;
-	cb->aio_buf = (uint64_t)buf;
+	cb->aio_buf = TST_PTR_TO_UINT(buf);
 	cb->aio_offset = offset;
 	cb->aio_nbytes = count;
 }
