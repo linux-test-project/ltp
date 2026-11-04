@@ -700,6 +700,26 @@ long safe_sysconf(const char *file, const int lineno,
 		}
 	}
 
+	if (rval < -1)
+		tst_brkm_(file, lineno, TBROK, cleanup_fn,
+			"sysconf(%d) returned invalid value %ld", name, rval);
+
+	if (name == _SC_PAGESIZE) {
+		/* A -1 with errno set was already reported above. */
+		if (rval == -1)
+			tst_brkm_(file, lineno, TBROK, cleanup_fn,
+				"sysconf(_SC_PAGESIZE) returned -1 without errno");
+
+		if (!rval)
+			tst_brkm_(file, lineno, TBROK, cleanup_fn,
+				"sysconf(_SC_PAGESIZE) returned 0");
+
+		if (rval > 0 && (rval & (rval - 1)))
+			tst_brkm_(file, lineno, TBROK, cleanup_fn,
+				"sysconf(_SC_PAGESIZE) returned %ld, expected a power of two",
+				rval);
+	}
+
 	return rval;
 }
 
