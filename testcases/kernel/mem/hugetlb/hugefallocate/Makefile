@@ -7,6 +7,8 @@ top_srcdir		?= ../../../../..
 LTPLIBS = hugetlb
 LTPLDLIBS = -lltphugetlb
 
+hugefallocate03: CFLAGS+=-pthread
+
 include $(top_srcdir)/include/mk/testcases.mk
 include $(top_srcdir)/include/mk/generic_leaf_target.mk
 
