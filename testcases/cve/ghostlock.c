@@ -265,6 +265,7 @@ static struct tst_test test = {
 	.test_all = run,
 	.runtime = 180,
 	.needs_checkpoints = 1,
+	.skip_in_compat = 1,
 	.needs_kconfigs = (const char *[]) {
 		"CONFIG_CHECKPOINT_RESTORE=y",
 		"CONFIG_FUTEX_PI=y",
