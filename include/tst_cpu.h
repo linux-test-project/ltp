@@ -36,4 +36,15 @@ const char *tst_cpu_vendor(void);
 
 int tst_is_virt(int virt_type);
 
+/**
+ * tst_bind_to_cpu() - Pin calling process to the specified CPU.
+ * @cpu: CPU index to bind to.
+ */
+void tst_bind_to_cpu(int cpu);
+
+/**
+ * tst_bind_to_current_cpu() - Pin calling process to the current CPU.
+ */
+void tst_bind_to_current_cpu(void);
+
 #endif	/* TST_CPU_H__ */

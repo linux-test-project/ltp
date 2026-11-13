@@ -115,6 +115,16 @@ static inline int getcpu(unsigned *cpu, unsigned *node)
 }
 #endif
 
+#ifndef HAVE_SCHED_GETCPU
+static inline int sched_getcpu(void)
+{
+	unsigned int cpu;
+	int ret = getcpu(&cpu, NULL);
+
+	return ret == 0 ? (int)cpu : ret;
+}
+#endif
+
 #ifndef SCHED_DEADLINE
 # define SCHED_DEADLINE	6
 #endif

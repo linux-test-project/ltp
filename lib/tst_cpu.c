@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include "test.h"
+#include "lapi/sched.h"
 #include "tso_safe_macros.h"
 #include "tso_safe_file_ops.h"
 #include "tso_safe_stdio.h"
@@ -138,4 +139,37 @@ const char *tst_cpu_vendor(void)
 	tst_resm(TDEBUG, "CPU vendor '%s'", cpu_vendor);
 
 	return cpu_vendor;
+}
+
+void tst_bind_to_cpu(int cpu)
+{
+	size_t mask_size;
+	cpu_set_t *mask;
+
+	tst_resm(TINFO, "Binding test process to CPU %d", cpu);
+
+	mask = CPU_ALLOC(cpu + 1);
+	if (!mask)
+		tst_brkm(TBROK | TERRNO, NULL, "CPU_ALLOC() failed");
+
+	mask_size = CPU_ALLOC_SIZE(cpu + 1);
+	CPU_ZERO_S(mask_size, mask);
+	CPU_SET_S(cpu, mask_size, mask);
+
+	if (sched_setaffinity(0, mask_size, mask) < 0) {
+		CPU_FREE(mask);
+		tst_brkm(TBROK | TERRNO, NULL, "sched_setaffinity() failed");
+	}
+
+	CPU_FREE(mask);
+}
+
+void tst_bind_to_current_cpu(void)
+{
+	int cpu = sched_getcpu();
+
+	if (cpu < 0)
+		tst_brkm(TBROK | TERRNO, NULL, "sched_getcpu() failed");
+
+	tst_bind_to_cpu(cpu);
 }
