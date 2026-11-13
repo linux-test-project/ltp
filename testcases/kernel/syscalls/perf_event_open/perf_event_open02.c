@@ -174,26 +174,6 @@ static int count_hardware_counters(void)
 }
 #endif /* __s390__ */
 
-static void bind_to_current_cpu(void)
-{
-#ifdef HAVE_SCHED_GETCPU
-	int cpu = sched_getcpu();
-	size_t mask_size;
-	cpu_set_t *mask;
-
-	if (cpu == -1)
-		tst_brk(TBROK | TERRNO, "sched_getcpu() failed");
-
-	mask = CPU_ALLOC(cpu + 1);
-	mask_size = CPU_ALLOC_SIZE(cpu + 1);
-	CPU_ZERO_S(mask_size, mask);
-	CPU_SET(cpu, mask);
-	if (sched_setaffinity(0, mask_size, mask) == -1)
-		tst_brk(TBROK | TERRNO, "sched_setaffinity() failed");
-	CPU_FREE(mask);
-#endif
-}
-
 static void setup(void)
 {
 	int i;
@@ -214,7 +194,7 @@ static void setup(void)
 	if (access(PATH_KERN_PERF_EVENT_PARANOID, F_OK) == -1)
 		tst_brk(TCONF, "Kernel doesn't have perf_event support");
 
-	bind_to_current_cpu();
+	tst_bind_to_current_cpu();
 #ifdef __s390__
 	/*
 	 * On s390 the "time_enabled" and "time_running" values are always the
