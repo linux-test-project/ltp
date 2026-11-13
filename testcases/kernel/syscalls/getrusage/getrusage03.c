@@ -18,8 +18,6 @@
 #include <stdlib.h>
 
 #include "tst_test.h"
-#include "lapi/cpuset.h"
-#include "lapi/sched.h"
 #include "getrusage03.h"
 
 #define TESTBIN "getrusage03_child"
@@ -32,34 +30,6 @@ static const char *const resource[] = {
 	TESTBIN,
 	NULL,
 };
-
-/*
- * Pin the test to the CPU it runs on. Every forked or exec'd child inherits
- * the affinity, so only that CPU can hold RSS counter updates outside the
- * fast percpu_counter read.
- */
-static void pin_to_current_cpu(void)
-{
-	unsigned int cpu;
-	cpu_set_t *set;
-	size_t size;
-
-	if (getcpu(&cpu, NULL))
-		tst_brk(TBROK | TERRNO, "getcpu() failed");
-
-	set = CPU_ALLOC(cpu + 1);
-	if (!set)
-		tst_brk(TBROK | TERRNO, "CPU_ALLOC() failed");
-
-	size = CPU_ALLOC_SIZE(cpu + 1);
-	CPU_ZERO_S(size, set);
-	CPU_SET_S(cpu, size, set);
-	if (sched_setaffinity(0, size, set))
-		tst_brk(TBROK | TERRNO, "sched_setaffinity() failed");
-
-	CPU_FREE(set);
-	tst_res(TINFO, "Pinned to CPU %u", cpu);
-}
 
 /*
  * The pinned CPU can still hold up to one percpu_counter batch,
@@ -80,7 +50,7 @@ static void setup(void)
 	tst_res(TINFO, "%li online CPUs, lower RSS allowance %li KiB",
 		online_cpus, lower_allowance);
 
-	pin_to_current_cpu();
+	tst_bind_to_current_cpu();
 }
 
 static void check_maxrss(long actual, long expected, const char *name,
