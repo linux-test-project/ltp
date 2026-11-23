@@ -258,8 +258,6 @@ int main(int argc, char *argv[])
 		printf("%li\n", tst_ncpus());
 	} else if (strcmp(cmd_name, "tst_ncpus_conf") == 0) {
 		printf("%li\n", tst_ncpus_conf());
-	} else if (strcmp(cmd_name, "tst_ncpus_max") == 0) {
-		printf("%li\n", tst_ncpus_max());
 	}
 
 	exit(0);
