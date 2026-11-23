@@ -142,15 +142,16 @@ static void delete_objects(void)
 
 static void clean_upper_dir(void)
 {
-	unsigned int i;
-
 	SAFE_UMOUNT(MOUNT_PATH);
 	SAFE_UMOUNT(OVL_MNT);
 
-	SAFE_MOUNT(OVL_UPPER, MOUNT_PATH, "none", MS_BIND, NULL);
-	for (i = 0; i < ARRAY_SIZE(objects); i++)
-		SAFE_UNLINK(objects[i].path);
-	SAFE_UMOUNT(MOUNT_PATH);
+	/*
+	 * FAN_DELETE_SELF on lower objects creates whiteouts in upper and,
+	 * with nfs_export/index enabled, index entries under workdir. Remove
+	 * both trees before remounting overlayfs to avoid stale index state.
+	 */
+	tst_purge_dir(OVL_UPPER);
+	tst_purge_dir(OVL_WORK);
 
 	SAFE_MOUNT_OVERLAY();
 	SAFE_MOUNT(OVL_MNT, MOUNT_PATH, "none", MS_BIND, NULL);
