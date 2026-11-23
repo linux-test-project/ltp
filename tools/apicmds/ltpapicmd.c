@@ -193,42 +193,6 @@ struct param_pair {
 	int value;
 };
 
-int apicmd_fs_has_free(int argc, char *argv[])
-{
-	if (argc != 3) {
-		fprintf(stderr, "Usage: tst_fs_has_free path required_bytes\n"
-			"path: the pathname of the mounted filesystem\n"
-			"required_bytes: the required free space"
-			" (supports kB, MB and GB suffixes)\n");
-		exit(2);
-	}
-
-	char *endptr;
-	unsigned int required_kib = strtoull(argv[1], &endptr, 0);
-	unsigned int mul = TST_BYTES;
-
-	if (*argv[1] == '\0')
-		goto fs_has_free_err;
-
-	if (*endptr != '\0') {
-		if (!strcasecmp(endptr, "kB")) {
-			mul = TST_KB;
-		} else if (!strcasecmp(endptr, "MB")) {
-			mul = TST_MB;
-		} else if (!strcasecmp(endptr, "GB")) {
-			mul = TST_GB;
-		} else {
-			goto fs_has_free_err;
-		}
-	}
-
-	exit(!tst_fs_has_free(NULL, argv[0], required_kib, mul));
-
-fs_has_free_err:
-	fprintf(stderr, "%s is not a valid size\n", argv[1]);
-	exit(2);
-}
-
 /*
  * Function:    main - entry point of this program
  *
@@ -261,17 +225,7 @@ int main(int argc, char *argv[])
 	TCID = getenv("TCID");
 	tst_total = getenv("TST_TOTAL");
 	tst_cntstr = getenv("TST_COUNT");
-	if (TCID == NULL || tst_total == NULL || tst_cntstr == NULL) {
-		 if(!strcmp(cmd_name, "tst_fs_has_free")) {
-			fprintf(stderr,
-				"\nSet variables TCID, TST_TOTAL, and TST_COUNT before each test:\n"
-				"export TCID=<test name>\n"
-				"export TST_TOTAL=<Total Number of Tests >\n"
-				"export TST_COUNT=<Test case number>\n\n");
-			/* Make sure the user knows there's an error. */
-			abort();
-		}
-	} else {
+	if (TCID && tst_total && tst_cntstr) {
 		TST_TOTAL = atoi(tst_total);
 		tst_count = atoi(tst_cntstr);
 		if (tst_count > 0)
@@ -306,8 +260,6 @@ int main(int argc, char *argv[])
 		printf("%li\n", tst_ncpus_conf());
 	} else if (strcmp(cmd_name, "tst_ncpus_max") == 0) {
 		printf("%li\n", tst_ncpus_max());
-	} else if (strcmp(cmd_name, "tst_fs_has_free") == 0) {
-		apicmd_fs_has_free(argc, argv);
 	}
 
 	exit(0);
