@@ -369,6 +369,8 @@ static int map_(int s, int hpages, int flags, char *desc, int line)
 	map_size[s] = hpages * hpage_size;
 	if (creates_reservation)
 		allowed_free = read_allowed_free_hugepages();
+	tst_res_(__FILE__, line, TDEBUG, "While %s: mmap(len=%lu, flags=%#x, fd=%d)",
+		 desc, map_size[s], mmap_flags, map_fd[s]);
 	TESTPTR(mmap(NULL, map_size[s], PROT_READ | PROT_WRITE, mmap_flags, map_fd[s], 0));
 	if (TST_RET_PTR == MAP_FAILED) {
 		tst_res_(__FILE__, line, TFAIL | TTERRNO, "While %s: mmap() failed", desc);
@@ -665,6 +667,8 @@ static void restore_numa_state(void)
 			    numa_maxnode)) {
 			tst_res(TWARN | TERRNO, "Failed to restore memory policy");
 			failed = 1;
+		} else {
+			tst_res(TDEBUG, "Restored memory policy mode %d", saved_policy);
 		}
 		numa_policy_set = 0;
 	}
@@ -675,6 +679,9 @@ static void restore_numa_state(void)
 				tst_res(TWARN, "Failed to restore node %lu hugepage pool",
 					numa_nodes[index]);
 				failed = 1;
+			} else {
+				tst_res(TDEBUG, "Restored node %lu nr_hugepages to %lu",
+					numa_nodes[index], numa_pool_sizes[index]);
 			}
 		}
 		numa_pools_saved = 0;
@@ -705,6 +712,8 @@ static int prepare_numa_test(void)
 	}
 	if (separator == '-')
 		numa_nodes[NUMA_TARGET] = numa_nodes[NUMA_SOURCE] + 1;
+	tst_res(TDEBUG, "Selected NUMA source node %lu and target node %lu",
+		numa_nodes[NUMA_SOURCE], numa_nodes[NUMA_TARGET]);
 	if (numa_nodes[NUMA_TARGET] >= numa_maxnode) {
 		tst_res(TCONF, "NUMA node ID exceeds the nodemask capacity");
 		return 0;
@@ -739,6 +748,7 @@ static int prepare_numa_test(void)
 		tst_res(TCONF | TERRNO, "NUMA memory policies are unavailable");
 		return 0;
 	}
+	tst_res(TDEBUG, "Saved memory policy mode %d", saved_policy);
 
 	node_set(numa_nodes[NUMA_TARGET], numa_nodemask);
 	if (syscall(__NR_set_mempolicy, MPOL_BIND, numa_nodemask, numa_maxnode)) {
@@ -748,10 +758,15 @@ static int prepare_numa_test(void)
 		return 0;
 	}
 	numa_policy_set = 1;
+	tst_res(TDEBUG, "Bound memory policy to NUMA target node %lu",
+		numa_nodes[NUMA_TARGET]);
 
 	for (index = 0; index < NUMA_NODES; index++)
 		numa_pool_sizes[index] = read_numa_hugepages(index, "nr_hugepages");
 	numa_pools_saved = 1;
+	tst_res(TDEBUG, "Saved node %lu nr_hugepages=%lu, node %lu nr_hugepages=%lu",
+		numa_nodes[NUMA_SOURCE], numa_pool_sizes[NUMA_SOURCE],
+		numa_nodes[NUMA_TARGET], numa_pool_sizes[NUMA_TARGET]);
 
 	if (!numa_pool_sizes[NUMA_SOURCE] && !set_numa_hugepages(NUMA_SOURCE, 1)) {
 		tst_res(TCONF, "Cannot allocate a hugepage on source node %lu",
@@ -782,6 +797,8 @@ static int prepare_numa_test(void)
 
 static void run_test(unsigned int index)
 {
+	tst_res(TDEBUG, "Running hugemmap10 test case %u", index);
+
 	if (!index || prepare_numa_test())
 		run_counter_test();
 
@@ -793,6 +810,8 @@ static void setup(void)
 {
 	hpage_size = SAFE_READ_MEMINFO(MEMINFO_HPAGE_SIZE)*1024;
 	SAFE_FILE_PRINTF(PATH_VM_OVERCOMMIT_HPAGES, "%lu", tst_hugepages);
+	tst_res(TDEBUG, "Hugepage size=%ld kB, nr_overcommit_hugepages=%lu",
+		hpage_size / 1024, tst_hugepages);
 	private_resv = kernel_has_private_reservations();
 	tst_res(TDEBUG, "MAP_PRIVATE mmap() %s a hugetlb reservation",
 		private_resv ? "creates" : "does not create");
