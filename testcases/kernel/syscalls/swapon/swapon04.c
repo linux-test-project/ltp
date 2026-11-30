@@ -45,7 +45,7 @@ static char loop_dev[PATH_MAX];
 static int loop_dev_id = -1;
 static int loop_attached;
 static int swap_active;
-static size_t max_header_blocks;
+static size_t min_discard_blocks;
 
 static struct tcase {
 	int flags;
@@ -127,8 +127,8 @@ static void setup(void)
 	blk_size = st.st_blksize;
 	alloc_units = page_size > blk_size ? page_size : blk_size;
 
-	/* Minimum 512-byte blocks for 1 page + small tolerance for filesystem metadata */
-	max_header_blocks = (alloc_units / 512) * 2;
+	/* Discard everything except the swap header page and metadata tolerance */
+	min_discard_blocks = (SWAP_SIZE_MB * TST_MB - alloc_units * 2) / 512;
 }
 
 static void verify_swapon(unsigned int n)
@@ -166,10 +166,13 @@ static void verify_swapon(unsigned int n)
 	SAFE_STAT(BACKING_FILE, &st);
 	blocks_after = st.st_blocks;
 
-	if (tc->exp_discard)
-		TST_EXP_LE_LU(blocks_after, max_header_blocks);
-	else
+	if (tc->exp_discard) {
+		blkcnt_t discarded = blocks_before > blocks_after ?
+			blocks_before - blocks_after : 0;
+		TST_EXP_LE_LU(min_discard_blocks, discarded);
+	} else {
 		TST_EXP_EQ_LI(blocks_after, blocks_before);
+	}
 
 	if (swapoff(loop_dev) != 0)
 		tst_brk(TBROK | TERRNO, "swapoff(%s) failed", loop_dev);
