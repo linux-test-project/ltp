@@ -15,12 +15,12 @@
  * - core_cpus_list is a subset of package_cpus_list
  * - package_cpus_list is a subset of the present CPUs, not just the online
  *   ones: the whole topology/ directory (package_cpus_list included) is
- *   added/removed per-CPU on hotplug (drivers/base/topology.c registers it
- *   against a cpuhp state), so it only ever lists CPUs that share the
- *   package and are also online right now. Comparing against ``present``
- *   instead of ``online`` avoids relying on that always being reliably kept
- *   in sync on every architecture, and avoids a spurious failure if a
- *   sibling CPU is hot-unplugged concurrently with this test running.
+ *   added/removed per-CPU on hotplug (:kernel_tree:`drivers/base/topology.c`
+ *   registers it against a cpuhp state), so it only ever lists CPUs that share
+ *   the package and are also online right now. Comparing against ``present``
+ *   instead of ``online`` avoids relying on that always being reliably kept in
+ *   sync on every architecture, and avoids a spurious failure if a sibling CPU
+ *   is hot-unplugged concurrently with this test running.
  * - the CPU itself is contained in its own thread_siblings_list
  * - core_id is in [0, highest possible CPU id], since there can be at most
  *   as many cores as possible CPUs (every core has at least one thread)
@@ -35,8 +35,8 @@
  *   given the same allowance.
  *
  *   The upper bound on physical_package_id is dropped under virtualization:
- *   store_cpu_topology() in drivers/base/arch_topology.c falls back to
- *   physical_package_id = cpu_to_node(cpu) whenever ACPI/DT topology
+ *   store_cpu_topology() in :kernel_tree:`drivers/base/arch_topology.c` falls
+ *   back to physical_package_id = cpu_to_node(cpu) whenever ACPI/DT topology
  *   parsing did not already populate it (common on minimal/generic arm64 VM
  *   firmware without full ACPI PPTT tables). On physical hardware this
  *   fallback is still bounded by the number of possible CPUs, since NUMA
