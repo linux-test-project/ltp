@@ -111,6 +111,19 @@ static void caid_flags_setup(void)
 		attr |= FS_NODUMP_FL;
 
 	ret = ioctl(fd, FS_IOC_SETFLAGS, &attr);
+
+	/* e.g. ntfs3 reports FS_COMPR_FL but can't set it */
+	if (ret < 0 && errno == EOPNOTSUPP && supp_compr) {
+		tst_res(TCONF, "filesystem can't set FS_COMPR_FL");
+		supp_compr = 0;
+		attr &= ~FS_COMPR_FL;
+
+		if (!(supp_append || supp_immutable || supp_nodump))
+			tst_brk(TCONF, "no other attr to test, skip it");
+
+		ret = ioctl(fd, FS_IOC_SETFLAGS, &attr);
+	}
+
 	if (ret < 0)
 		tst_brk(TBROK | TERRNO, "ioctl(%i, FS_IOC_SETFLAGS, %i)", fd, attr);
 
