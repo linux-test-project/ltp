@@ -8,7 +8,7 @@
  */
 
 #define _GNU_SOURCE
-#include "lapi/name_to_handle_at.h"
+#include "tst_test.h"
 
 #define TEST_FILE "test_file"
 
