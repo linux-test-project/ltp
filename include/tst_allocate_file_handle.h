@@ -4,8 +4,8 @@
  * Author: Viresh Kumar <viresh.kumar@linaro.org>
  */
 
-#ifndef LAPI_NAME_TO_HANDLE_AT_H__
-#define LAPI_NAME_TO_HANDLE_AT_H__
+#ifndef TST_ALLOCATE_FILE_HANDLE_H__
+#define TST_ALLOCATE_FILE_HANDLE_H__
 
 #include "tst_test.h"
 #include "lapi/fcntl.h"
@@ -13,7 +13,7 @@
 
 /* Returns a valid pointer on success, NULL on errors */
 static inline struct file_handle *
-allocate_file_handle(int dfd, const char *pathname)
+tst_allocate_file_handle(int dfd, const char *pathname)
 {
 	long ret;
 	struct file_handle fh = {}, *fhp;
@@ -38,4 +38,4 @@ allocate_file_handle(int dfd, const char *pathname)
 	return fhp;
 }
 
-#endif /* LAPI_NAME_TO_HANDLE_AT_H__ */
+#endif /* TST_ALLOCATE_FILE_HANDLE_H__ */
