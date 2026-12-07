@@ -34,7 +34,6 @@
 #define FILE_B MOUNT_PATH "/file_b"
 #define EVENT_BUF_LEN 4096
 
-#if defined(HAVE_NAME_TO_HANDLE_AT)
 static int fanotify_fd = -1;
 static int file_fd = -1;
 static struct fanotify_fid_t victim_fid;
@@ -153,9 +152,6 @@ static struct tst_test test = {
 	}
 };
 
-#else
-	TST_TEST_TCONF("System does not have required name_to_handle_at() support");
-#endif
 #else
 	TST_TEST_TCONF("System does not have required fanotify support");
 #endif

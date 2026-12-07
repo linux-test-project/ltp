@@ -13,6 +13,7 @@
 #include <errno.h>
 #include "lapi/fanotify.h"
 #include "lapi/fcntl.h"
+#include "lapi/name_to_handle_at.h"
 
 static inline int safe_fanotify_init(const char *file, const int lineno,
 	unsigned int flags, unsigned int event_f_flags)
@@ -65,8 +66,6 @@ static inline int safe_fanotify_mark(const char *file, const int lineno,
 
 #define SAFE_FANOTIFY_INIT(fan, mode)  \
 	safe_fanotify_init(__FILE__, __LINE__, (fan), (mode))
-
-#ifdef HAVE_NAME_TO_HANDLE_AT
 
 /*
  * Helper function used to obtain fsid and file_handle for a given path.
@@ -125,7 +124,6 @@ static inline int fanotify_save_fid(const char *path,
 
 	return ret;
 }
-#endif /* HAVE_NAME_TO_HANDLE_AT */
 
 #define INIT_FANOTIFY_GROUP_TYPE(t) \
 	{ FAN_ ## t, "FAN_" #t }

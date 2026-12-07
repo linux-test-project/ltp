@@ -44,8 +44,6 @@
 #define BAD_DIR BASE_DIR"/bad_dir"
 #define BAD_LINK BASE_DIR"/bad_link"
 
-#ifdef HAVE_NAME_TO_HANDLE_AT
-
 static char event_buf[BUF_SIZE];
 static int fd_notify;
 
@@ -418,9 +416,6 @@ static struct tst_test test = {
 	}
 };
 
-#else
-	TST_TEST_TCONF("system does not have required name_to_handle_at() support");
-#endif
 #else
 	TST_TEST_TCONF("system doesn't have required fanotify support");
 #endif

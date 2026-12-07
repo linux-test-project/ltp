@@ -44,7 +44,6 @@
 #define FILE1 TEST_DIR"/file1"
 #define FILE2 TEST_DIR"/file2"
 
-#if defined(HAVE_NAME_TO_HANDLE_AT)
 struct event_t {
 	unsigned long long mask;
 	struct fanotify_fid_t *fid;
@@ -308,9 +307,6 @@ static struct tst_test test = {
 	}
 };
 
-#else
-	TST_TEST_TCONF("System does not have required name_to_handle_at() support");
-#endif
 #else
 	TST_TEST_TCONF("System does not have required fanotify support");
 #endif

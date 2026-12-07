@@ -42,7 +42,6 @@
 
 #define BUF_SIZE 256
 
-#ifdef HAVE_NAME_TO_HANDLE_AT
 struct event_t {
 	unsigned long long mask;
 	struct fanotify_fid_t *fid;
@@ -817,9 +816,6 @@ static struct tst_test test = {
 	.needs_root = 1
 };
 
-#else
-	TST_TEST_TCONF("system does not have required name_to_handle_at() support");
-#endif
 #else
 	TST_TEST_TCONF("system doesn't have required fanotify support");
 #endif
