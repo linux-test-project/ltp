@@ -43,6 +43,14 @@ static void child_alloc(void)
 
 	memset(*data_ptr, 'a', MEM_CHILD);
 
+	/*
+	 * Freshly touched folios wait in this CPU's lru_add batch and are not
+	 * on the LRU yet, so process_madvise() skips them. Its own
+	 * lru_add_drain() only flushes the caller's CPU, hence drain ours.
+	 */
+	if (madvise(*data_ptr, MEM_CHILD, MADV_COLD))
+		tst_brk(TBROK | TERRNO, "madvise(MADV_COLD) failed");
+
 	memset(&map_before, 0, sizeof(struct addr_mapping));
 	read_address_mapping((unsigned long)*data_ptr, &map_before);
 
