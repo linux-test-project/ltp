@@ -82,6 +82,7 @@ stop_pids_tasks_path()
 	for i in $(cat "$path/$task_list"); do
 		kill -9 $i 2>/dev/null
 		wait $i 2>/dev/null
+		[ $? -eq 127 ] && waitpid -e $i 2>/dev/null
 	done
 }
 
