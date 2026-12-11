@@ -25,6 +25,12 @@
  *  Date:   Sat Apr 18 16:30:49 2020 +0100
  *
  *  ipv6: fix restrict IPV6_ADDRFORM operation
+ *
+ * The test reports TCONF where the reproducer cannot run: IPV6_ADDRFORM
+ * was removed in Linux v7.4-rc1 by commit 31c5ea8a3296 ("ipv6: Remove
+ * IPV6_ADDRFORM.") and listen() on a previously connected TCP socket
+ * fails with EINVAL since commit 8cc3aef0cb19 ("tcp: Do not allow buggy
+ * transitions between ehash and lhash2.").
  */
 
 #include <sys/types.h>
@@ -44,6 +50,7 @@ static struct sockaddr reset_addr;
 static void setup(void)
 {
 	socklen_t size = sizeof(bind_addr);
+	int optval = AF_INET6;
 
 	tst_init_sockaddr_inet6_bin(&bind_addr, &in6addr_any, 0);
 	tst_init_sockaddr_inet_bin(&bind_addr4, INADDR_ANY, 0);
@@ -51,6 +58,16 @@ static void setup(void)
 	reset_addr.sa_family = AF_UNSPEC;
 
 	listenfd = SAFE_SOCKET(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
+
+	/*
+	 * Values other than AF_INET are rejected with EINVAL if IPV6_ADDRFORM
+	 * is supported and with ENOPROTOOPT if it has been removed.
+	 */
+	TEST(setsockopt(listenfd, SOL_IPV6, IPV6_ADDRFORM, &optval,
+			sizeof(optval)));
+	if (TST_RET == -1 && TST_ERR == ENOPROTOOPT)
+		tst_brk(TCONF | TTERRNO, "IPV6_ADDRFORM is not supported");
+
 	SAFE_BIND(listenfd, (struct sockaddr *)&bind_addr, sizeof(bind_addr));
 	SAFE_LISTEN(listenfd, 5);
 	SAFE_GETSOCKNAME(listenfd, (struct sockaddr *)&bind_addr, &size);
@@ -104,7 +121,18 @@ static void run(void)
 			sizeof(reset_addr));
 		SAFE_BIND(fd, (struct sockaddr *)&bind_addr4,
 			sizeof(bind_addr4));
-		SAFE_LISTEN(fd, 5);
+
+		TEST(listen(fd, 5));
+		if (TST_RET == -1 && TST_ERR == EINVAL)
+			tst_brk(TCONF | TTERRNO,
+				"listen() on a previously connected socket is not allowed");
+
+		if (TST_RET == -1)
+			tst_brk(TBROK | TTERRNO, "listen() failed");
+
+		if (TST_RET != 0)
+			tst_brk(TBROK | TTERRNO,
+				"listen() returned invalid value %ld", TST_RET);
 
 		addrlen = tst_get_connect_address(fd, &client_addr2);
 		confd2 = SAFE_SOCKET(AF_INET, SOCK_STREAM, IPPROTO_TCP);
