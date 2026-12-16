@@ -257,6 +257,11 @@ static struct tst_test test = {
 	.all_filesystems = 1,
 	.filesystems = (struct tst_fs[]) {
 		{.type = "exfat", .mkfs_opts = (const char *const[]) {"-c", "4K", NULL}},
+		/*
+		 * tmpfs uses a whole page per non-empty file, the parallel
+		 * scenario needs 5460 pages, give it 8192 on any page size.
+		 */
+		{.type = "tmpfs", .mnt_data = "nr_blocks=8192"},
 		{}
 	},
 	.needs_root = 1,
