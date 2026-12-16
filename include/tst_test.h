@@ -277,6 +277,8 @@ struct tst_ulimit_val {
  *
  * @mnt_data: The data passed to :manpage:`mount(2)` when the test library
  *            mounts a device in the case of 'tst_test.mount_device'.
+ *            For tmpfs the library prepends a default ``size=`` option,
+ *            which can be overridden here (e.g. ``size=`` or ``nr_blocks=``).
  *
  * @min_kver: A minimum kernel version supporting the filesystem which has been
  *            created with mkfs.

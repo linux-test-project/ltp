@@ -1273,8 +1273,9 @@ static const char *limit_tmpfs_mount_size(const char *mnt_data,
 	if ((tst_available_mem() / 1024) < (tmpfs_size * 2))
 		tst_brk(TCONF, "No enough memory for tmpfs use");
 
+	/* Put the default first so that test supplied mnt_data can override it */
 	if (mnt_data)
-		snprintf(buf, buf_size, "%s,size=%uM", mnt_data, tmpfs_size);
+		snprintf(buf, buf_size, "size=%uM,%s", tmpfs_size, mnt_data);
 	else
 		snprintf(buf, buf_size, "size=%uM", tmpfs_size);
 
