@@ -55,4 +55,18 @@ The default value of this is always same for all PCI-Express devices. i.e. 0x140
 In the function "test_read_pci_exp_config" in tpci.c file, it is compared with the value retrieved from a PCI-Express
 capable device. If both the values match that means that the PCI-Express driver is accessing the PCI-Express config space
 SUCCESSFULLY.
+
+6. Tests that can disrupt a device in use
+
+The device picked by the test is bound to its driver, so the test cases that
+unbind the driver, re-assign the BARs or rescan the bus can take down a device
+that the system depends on, e.g. the network interface or the storage
+controller holding the root file system. These test cases are skipped and
+reported as TCONF unless TPCI_UNSAFE=1 is set in the environment:
+
+        TPCI_UNSAFE=1 tpci
+
+Only do this on a machine that can be sacrificed, ideally with a PCI device
+that is not used by the system.
+
 ***FINISH***
