@@ -89,4 +89,5 @@ static struct tst_test test = {
 	.setup = setup,
 	.cleanup = cleanup,
 	.test_all = do_test,
+	.min_cpus = 2,
 };
