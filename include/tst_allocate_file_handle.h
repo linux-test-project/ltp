@@ -7,6 +7,7 @@
 #ifndef TST_ALLOCATE_FILE_HANDLE_H__
 #define TST_ALLOCATE_FILE_HANDLE_H__
 
+#define _GNU_SOURCE
 #include "tst_test.h"
 #include "lapi/fcntl.h"
 #include "tst_buffers.h"
