@@ -20,6 +20,8 @@
 #include "tst_test.h"
 #include "tst_cgroup.h"
 
+#define MIN_SIGCOUNT 25000
+
 static volatile int sigcounter;
 static struct tst_cg_group *test_cg;
 static pid_t ppid;
@@ -50,12 +52,18 @@ static void do_test(void)
 
 	sigcounter = 0;
 
-	while (sigcounter < 50000) {
+	while (sigcounter < 2 * MIN_SIGCOUNT) {
+		if (!tst_remaining_runtime())
+			break;
+
 		test_cg = tst_cg_group_mk(tst_cg, "test");
 
 		if (test_cg)
 			test_cg = tst_cg_group_rm(test_cg);
 	}
+
+	if (sigcounter < MIN_SIGCOUNT)
+		tst_res(TWARN, "Test exited too early");
 
 	SAFE_KILL(cpid, SIGKILL);
 	SAFE_WAIT(NULL);
@@ -90,4 +98,5 @@ static struct tst_test test = {
 	.cleanup = cleanup,
 	.test_all = do_test,
 	.min_cpus = 2,
+	.runtime = 30,
 };
