@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 #include <sys/stat.h>
 #include "tst_test.h"
+#include "lapi/fcntl.h"
 
 #define TEST_FILE "test_file"
 
