@@ -1257,7 +1257,7 @@ int tst_creat_unlinked(const char *path, int flags, mode_t mode)
 	return fd;
 }
 
-static const char *limit_tmpfs_mount_size(const char *mnt_data,
+static const char *prepare_tmpfs_mount_options(const char *mnt_data,
 		char *buf, size_t buf_size, const char *fs_type)
 {
 	unsigned int tmpfs_size;
@@ -1270,18 +1270,36 @@ static const char *limit_tmpfs_mount_size(const char *mnt_data,
 	else
 		tmpfs_size = tdev.size;
 
-	if ((tst_available_mem() / 1024) < (tmpfs_size * 2))
-		tst_brk(TCONF, "No enough memory for tmpfs use");
-
 	/* Put the default first so that test supplied mnt_data can override it */
 	if (mnt_data)
 		snprintf(buf, buf_size, "size=%uM,%s", tmpfs_size, mnt_data);
 	else
 		snprintf(buf, buf_size, "size=%uM", tmpfs_size);
 
-	tst_res(TINFO, "Limiting tmpfs size to %uMB", tmpfs_size);
-
 	return buf;
+}
+
+static void check_tmpfs_memory_requirements(const char *fs_type)
+{
+	struct statvfs st;
+	unsigned long long size_kb, available_kb;
+
+	if (strcmp(fs_type, "tmpfs"))
+		return;
+
+	SAFE_STATVFS(tst_test->mntpoint, &st);
+
+	/* size=0 or nr_blocks=0 means unlimited */
+	if (!st.f_blocks)
+		return;
+
+	size_kb = (unsigned long long)st.f_blocks * (st.f_frsize / 1024);
+	tst_res(TINFO, "Limiting tmpfs size to %lluMB", size_kb / 1024);
+
+	available_kb = tst_available_mem();
+	if (size_kb > available_kb / 2)
+		tst_brk(TCONF, "Not enough memory: %llu KiB available for a %llu KiB tmpfs (2x required)",
+			available_kb, size_kb);
 }
 
 static const char *get_device_name(const char *fs_type)
@@ -1312,13 +1330,14 @@ static void prepare_device(struct tst_fs *fs)
 	}
 
 	if (tst_test->mount_device) {
-		mnt_data = limit_tmpfs_mount_size(fs->mnt_data,
+		mnt_data = prepare_tmpfs_mount_options(fs->mnt_data,
 				buf, sizeof(buf), tdev.fs_type);
 
 		SAFE_MOUNT2(get_device_name(tdev.fs_type), tst_test->mntpoint,
 				tdev.fs_type, fs->mnt_flags, mnt_data,
 				&tdev.is_fuse, fs->mount_check_support);
 		context->mntpoint_mounted = 1;
+		check_tmpfs_memory_requirements(tdev.fs_type);
 	}
 }
 
