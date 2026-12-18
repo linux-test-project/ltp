@@ -48,6 +48,8 @@ static void do_test(void)
 	if (cpid == 0)
 		do_child();
 
+	sigcounter = 0;
+
 	while (sigcounter < 50000) {
 		test_cg = tst_cg_group_mk(tst_cg, "test");
 
