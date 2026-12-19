@@ -48,14 +48,19 @@ tst_brkm(TCONF, dummy_cleanup, \
 })
 #endif
 
-#define tst_syscall(NR, ...) ({ \
-intptr_t tst_ret; \
-if (NR == __LTP__NR_INVALID_SYSCALL) { \
+#define tst_syscall_nobrk(NR, ...) ({ \
+intptr_t tst_ret_nobrk; \
+if ((NR) == __LTP__NR_INVALID_SYSCALL) { \
 	errno = ENOSYS; \
-	tst_ret = -1; \
+	tst_ret_nobrk = -1; \
 } else { \
-	tst_ret = syscall(NR, ##__VA_ARGS__); \
+	tst_ret_nobrk = syscall(NR, ##__VA_ARGS__); \
 } \
+tst_ret_nobrk; \
+})
+
+#define tst_syscall(NR, ...) ({ \
+intptr_t tst_ret = tst_syscall_nobrk(NR, ##__VA_ARGS__); \
 if (tst_ret == -1 && errno == ENOSYS) { \
 	TST_SYSCALL_BRK__(NR, #NR); \
 } \
