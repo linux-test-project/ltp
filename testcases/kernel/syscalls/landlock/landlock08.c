@@ -143,7 +143,7 @@ static void run(void)
 
 	tst_res(TINFO, "Using %s protocol", tc->desc);
 
-	addr_port = TST_GET_UNUSED_PORT(tc->family, tc->type);
+	addr_port = ntohs(TST_GET_UNUSED_PORT(tc->family, tc->type));
 
 	if (landlock_abi < tc->min_abi) {
 		tst_res(TCONF, "%s rules require Landlock ABI v%d",
