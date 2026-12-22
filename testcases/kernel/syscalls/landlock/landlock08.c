@@ -154,13 +154,6 @@ static void run(void)
 	if (!check_family_support(tc))
 		return;
 
-	if (!SAFE_FORK()) {
-		create_server(tc);
-		exit(0);
-	}
-
-	TST_CHECKPOINT_WAIT(0);
-
 	/* verify bind() syscall accessibility */
 	if (!SAFE_FORK()) {
 		ruleset_attr->handled_access_net = tc->bind_access;
@@ -181,6 +174,15 @@ static void run(void)
 
 		exit(0);
 	}
+
+	tst_reap_children();
+
+	if (!SAFE_FORK()) {
+		create_server(tc);
+		exit(0);
+	}
+
+	TST_CHECKPOINT_WAIT(0);
 
 	/* verify connect() syscall accessibility */
 	if (!SAFE_FORK()) {
