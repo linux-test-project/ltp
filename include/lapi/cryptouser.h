@@ -6,6 +6,8 @@
 #ifndef LAPI_CRYPTOUSER_H__
 #define LAPI_CRYPTOUSER_H__
 
+#include "config.h"
+
 #ifdef HAVE_LINUX_CRYPTOUSER_H
 #  include <linux/cryptouser.h>
 #else

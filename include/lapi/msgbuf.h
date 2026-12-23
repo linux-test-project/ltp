@@ -7,6 +7,8 @@
 #ifndef LAPI_MSGBUF_H__
 #define LAPI_MSGBUF_H__
 
+#include "config.h"
+
 #include "lapi/posix_types.h"
 #include <sys/sem.h>
 #include "tst_timer.h"

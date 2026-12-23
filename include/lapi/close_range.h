@@ -4,6 +4,8 @@
 #ifndef LAPI_CLOSE_RANGE__
 # define LAPI_CLOSE_RANGE__
 
+#include "config.h"
+
 # include "lapi/syscalls.h"
 
 # ifdef HAVE_LINUX_CLOSE_RANGE_H

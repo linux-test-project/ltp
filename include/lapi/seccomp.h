@@ -6,6 +6,8 @@
 #ifndef LAPI_SECCOMP_H__
 #define LAPI_SECCOMP_H__
 
+#include "config.h"
+
 #include <stdint.h>
 
 #ifdef HAVE_LINUX_SECCOMP_H

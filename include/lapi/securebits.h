@@ -6,6 +6,8 @@
 #ifndef LAPI_SECUREBITS_H__
 #define LAPI_SECUREBITS_H__
 
+#include "config.h"
+
 # ifdef HAVE_LINUX_SECUREBITS_H
 #  include <linux/securebits.h>
 # endif

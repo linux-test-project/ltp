@@ -7,6 +7,8 @@
 #ifndef LAPI_BLKDEV_H__
 #define LAPI_BLKDEV_H__
 
+#include "config.h"
+
 #ifdef HAVE_LINUX_BLKDEV_H
 #include <linux/blkdev.h>
 #endif

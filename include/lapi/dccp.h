@@ -6,6 +6,8 @@
 #ifndef LAPI_DCCP_H__
 #define LAPI_DCCP_H__
 
+#include "config.h"
+
 #ifdef HAVE_LINUX_DCCP_H
 # include <linux/dccp.h>
 #endif

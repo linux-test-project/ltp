@@ -6,6 +6,8 @@
 #ifndef LAPI_SCTP_H__
 #define LAPI_SCTP_H__
 
+#include "config.h"
+
 #ifdef HAVE_NETINET_SCTP_H
 # include <netinet/sctp.h>
 #endif

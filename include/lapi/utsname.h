@@ -6,6 +6,8 @@
 #ifndef LAPI_UTSNAME_H__
 #define LAPI_UTSNAME_H__
 
+#include "config.h"
+
 #ifdef HAVE_SYS_UTSNAME_H
 # include <sys/utsname.h>
 #endif

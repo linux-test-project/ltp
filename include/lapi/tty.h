@@ -6,6 +6,8 @@
 #ifndef LAPI_TTY_H__
 #define LAPI_TTY_H__
 
+#include "config.h"
+
 #ifdef HAVE_LINUX_TTY_H
 # include <linux/tty.h>
 #endif

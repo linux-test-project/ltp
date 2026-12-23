@@ -6,6 +6,7 @@
 #ifndef LAPI_IF_ALG_H__
 #define LAPI_IF_ALG_H__
 
+#include "config.h"
 #ifdef HAVE_LINUX_IF_ALG_H
 #  include <linux/if_alg.h>
 #endif

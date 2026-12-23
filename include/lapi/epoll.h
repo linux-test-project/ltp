@@ -7,11 +7,13 @@
 #ifndef LAPI_EPOLL_H__
 #define LAPI_EPOLL_H__
 
+#include "config.h"
+
 #include "lapi/syscalls.h"
 #include "tst_timer.h"
 
 #ifndef EPOLL_CLOEXEC
-#define EPOLL_CLOEXEC 02000000
+# define EPOLL_CLOEXEC 02000000
 #endif
 
 #ifndef EPOLLEXCLUSIVE

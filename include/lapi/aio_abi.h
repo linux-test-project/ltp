@@ -6,6 +6,8 @@
 #ifndef LAPI_AIO_ABI_H__
 #define LAPI_AIO_ABI_H__
 
+#include "config.h"
+
 #include <endian.h>
 #include <linux/aio_abi.h>
 

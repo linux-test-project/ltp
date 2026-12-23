@@ -10,6 +10,8 @@
 #ifndef LAPI_USERFAULTFD_H__
 #define LAPI_USERFAULTFD_H__
 
+#include "config.h"
+
 #include <stdbool.h>
 #include <unistd.h>
 #include <sys/types.h>

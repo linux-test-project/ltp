@@ -9,6 +9,8 @@
 #ifndef LAPI_IO_URING_H__
 #define LAPI_IO_URING_H__
 
+#include "config.h"
+
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/uio.h>

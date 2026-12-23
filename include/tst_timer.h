@@ -12,6 +12,8 @@
 #ifndef TST_TIMER
 #define TST_TIMER
 
+#include "config.h"
+
 #include <sched.h>
 #include <sys/time.h>
 #include <mqueue.h>

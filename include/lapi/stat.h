@@ -8,6 +8,8 @@
 #ifndef LAPI_STAT_H__
 #define LAPI_STAT_H__
 
+#include "config.h"
+
 #include <stdint.h>
 #include <unistd.h>
 #include <sys/stat.h>
