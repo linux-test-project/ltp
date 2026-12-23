@@ -8,11 +8,11 @@
 
 #include <linux/netfilter/nf_tables.h>
 
-#ifndef HAVE_DECL_NFTA_CHAIN_ID
+#ifndef NFTA_CHAIN_ID
 # define NFTA_CHAIN_ID 11
 #endif
 
-#ifndef HAVE_DECL_NFTA_VERDICT_CHAIN_ID
+#ifndef NFTA_VERDICT_CHAIN_ID
 # define NFTA_VERDICT_CHAIN_ID 3
 #endif
 
