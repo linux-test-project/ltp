@@ -99,8 +99,24 @@ void tst_mkfs_(const char *file, const int lineno, void (cleanup_fn)(void),
 	tst_resm_(file, lineno, TINFO,
 		"Formatting %s with %s opts='%s' extra opts='%s'",
 		dev, fs_type, fs_opts_str, extra_opts_str);
-	ret = tst_cmd(cleanup_fn, argv, "/dev/null", NULL, TST_CMD_PASS_RETVAL |
-				  TST_CMD_TCONF_ON_MISSING);
+
+	unsigned int delay = 10000;
+
+	for (i = 0; i < 8; i++) {
+		ret = tst_cmd(cleanup_fn, argv, "/dev/null", NULL,
+			      TST_CMD_PASS_RETVAL | TST_CMD_TCONF_ON_MISSING);
+		if (!ret || ret == 255)
+			break;
+
+		if (i == 0) {
+			tst_resm_(file, lineno, TINFO,
+				  "mkfs failed with %d, device may be busy, retrying...",
+				  ret);
+		}
+
+		usleep(delay);
+		delay = MIN(delay * 2, 500000);
+	}
 
 	switch (ret) {
 	case 0:
