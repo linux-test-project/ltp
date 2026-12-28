@@ -33,11 +33,32 @@ static struct tcase {
 	int flags;
 	int exp_errno;
 } tcases[] = {
-	{"invalid pidfd", &invalid_pidfd, 0, 0, EBADF},
-	{"invalid targetfd", &valid_pidfd, -1, 0, EBADF},
-	{"invalid flags", &valid_pidfd, 0, -1, EINVAL},
-	{"the process referred to by pidfd doesn't exist", NULL, 0, 0, ESRCH},
-	{"lack of required permission", &valid_pidfd, 0, 0, EPERM},
+	{
+		.name = "invalid pidfd",
+		.pidfd = &invalid_pidfd,
+		.exp_errno = EBADF,
+	},
+	{
+		.name = "invalid targetfd",
+		.pidfd = &valid_pidfd,
+		.targetfd = -1,
+		.exp_errno = EBADF,
+	},
+	{
+		.name = "invalid flags",
+		.pidfd = &valid_pidfd,
+		.flags = -1,
+		.exp_errno = EINVAL,
+	},
+	{
+		.name = "the process referred to by pidfd doesn't exist",
+		.exp_errno = ESRCH,
+	},
+	{
+		.name = "lack of required permission",
+		.pidfd = &valid_pidfd,
+		.exp_errno = EPERM,
+	},
 };
 
 static void setup(void)
