@@ -10,7 +10,7 @@
  * - EBADF pidfd is not a valid PID file descriptor
  * - EBADF targetfd is not an open file descriptor in the process referred
  *   to by pidfd
- * - EINVAL flags is not 0
+ * - EINVAL flags contains unknown bits
  * - ESRCH the process referred to by pidfd does not exist (it has terminated
  *   and been waited on)
  * - EPERM the calling process doesn't have PTRACE_MODE_ATTACH_REALCREDS permissions
@@ -35,7 +35,7 @@ static struct tcase {
 } tcases[] = {
 	{"invalid pidfd", &invalid_pidfd, 0, 0, EBADF},
 	{"invalid targetfd", &valid_pidfd, -1, 0, EBADF},
-	{"invalid flags", &valid_pidfd, 0, 1, EINVAL},
+	{"invalid flags", &valid_pidfd, 0, -1, EINVAL},
 	{"the process referred to by pidfd doesn't exist", NULL, 0, 0, ESRCH},
 	{"lack of required permission", &valid_pidfd, 0, 0, EPERM},
 };
