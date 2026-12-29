@@ -15,10 +15,12 @@ BASEDIR="$(dirname "$0")/../${TESTPATH}/conformance/interfaces"
 usage()
 {
     cat <<EOF
-usage: $(basename "$0") [AIO|MEM|MSG|SEM|SIG|THR|TMR|TPS]
+usage: $(basename "$0") [AIO|BASE|FSC|MEM|MSG|SEM|SIG|THR|TMR|TPS]
 
-Build and run the tests for POSIX area specified by the 3 letter tag
-in the POSIX spec
+Run the compiled tests for a POSIX option group.
+FSC selects File Synchronization (fsync).
+BASE is a suite-local group for the mandatory interfaces fork, getpid,
+strchr, strcpy, strncpy and strlen.
 
 EOF
 }
@@ -44,6 +46,16 @@ AIO)
 	echo "Executing asynchronous I/O tests"
 	run_option_group_tests "$BASEDIR/aio_*"
 	run_option_group_tests "$BASEDIR/lio_listio"
+	;;
+BASE)
+	echo "Executing base interface tests"
+	for interface in fork getpid strchr strcpy strncpy strlen; do
+		run_option_group_tests "$BASEDIR/$interface"
+	done
+	;;
+FSC)
+	echo "Executing file synchronization tests"
+	run_option_group_tests "$BASEDIR/fsync"
 	;;
 SIG)
 	echo "Executing signals tests"
