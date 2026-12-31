@@ -382,6 +382,8 @@ tst_mkfs()
 		opts="$TST_DEVICE"
 	fi
 
+	[ "$fs_type" = ntfs3 ] && fs_type=ntfs
+
 	tst_require_cmds mkfs.$fs_type
 
 	tst_res TINFO "Formatting $fs_type with opts='$opts'"
