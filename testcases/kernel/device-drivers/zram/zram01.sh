@@ -75,11 +75,14 @@ setup()
 zram_makefs()
 {
 	local i=$dev_start
-	local fs
+	local fs mkfs_type
 
 	for fs in $zram_filesystems; do
+		mkfs_type=$fs
+		[ "$fs" = ntfs3 ] && mkfs_type=ntfs
+
 		tst_res TINFO "make $fs filesystem on /dev/zram$i"
-		mkfs.$fs /dev/zram$i > err.log 2>&1
+		mkfs.$mkfs_type /dev/zram$i > err.log 2>&1
 		if [ $? -ne 0 ]; then
 			cat err.log
 			tst_res TFAIL "Failed to make $fs on /dev/zram$i"
