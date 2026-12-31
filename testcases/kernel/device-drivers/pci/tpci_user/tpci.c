@@ -57,13 +57,40 @@ void setup(void)
 		tst_brkm(TCONF, NULL, "Cannot load unsigned modules in Lockdown/Secure Boot");
 }
 
+/*
+ * Unbinding the driver, re-assigning the BARs or rescanning the bus can take
+ * down a device that the system is using, e.g. the network interface or the
+ * storage controller holding the root file system, so only run these test
+ * cases when TPCI_UNSAFE=1 is set in the environment.
+ */
+static bool unsafe_tcase(int tcase)
+{
+	switch (tcase) {
+	case BUS_SCAN:
+	case SLOT_SCAN:
+	case BUS_ADD_DEVICES:
+	case PCI_RESOURCES:
+	case RESTORE_STATE:
+		return true;
+	default:
+		return false;
+	}
+}
+
 static void run_pci_testcases(int bus, int slot)
 {
 	int i, res;
+
 	for (i = 0; i < TST_TOTAL; ++i) {
 		/* skip pci disable test-case, it is manual */
 		if (i == PCI_DISABLE)
 			continue;
+
+		if (!getenv("TPCI_UNSAFE") && unsafe_tcase(i)) {
+			tst_resm(TCONF, "PCI bus %02x slot %02x : Test-case '%d' skipped, device is in use",
+				bus, slot, i);
+			continue;
+		}
 
 		SAFE_FILE_PRINTF(cleanup, dev_tcase, "%d", i);
 		SAFE_FILE_SCANF(cleanup, dev_result, "%d", &res);
