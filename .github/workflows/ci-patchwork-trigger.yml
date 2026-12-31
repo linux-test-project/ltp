@@ -5,6 +5,7 @@ on:
   push:
   schedule:
     - cron: '*/15 * * * *'
+  workflow_dispatch:
 
 env:
   PATCHWORK_CI_FILE: patchwork-ci-output.txt
