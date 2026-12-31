@@ -54,7 +54,7 @@ jobs:
 
             const output = fs.readFileSync(process.env.PATCHWORK_CI_FILE, 'utf8');
             if (output.length === 0) {
-              console.log("'patchwork-ci.sh verify' output is empty");
+              console.log("'patchwork.sh verify' output is empty");
               return;
             }
 
